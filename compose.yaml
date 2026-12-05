@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: mess
+      POSTGRES_USER: mess
+      POSTGRES_PASSWORD: mess-local
+    ports:
+      - "127.0.0.1:5542:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/neon-proxy-init.sql:/docker-entrypoint-initdb.d/01-neon-proxy.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  neon-proxy:
+    image: ghcr.io/timowilhelm/local-neon-http-proxy:main@sha256:cd2ae14edf2feafbc3330492de5c80506f77274c3bd013154cdef697bdeb768a
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PG_CONNECTION_STRING: postgresql://mess:mess-local@postgres:5432/mess
+    ports:
+      - "127.0.0.1:4444:4444"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS --max-time 3 --output /dev/null
+          --header "Neon-Connection-String: $${PG_CONNECTION_STRING}"
+          --header "Content-Type: application/json"
+          --data '{"query":"select 1","params":[]}'
+          http://127.0.0.1:4444/sql
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+volumes:
+  postgres-data:

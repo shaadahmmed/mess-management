@@ -1,0 +1,38 @@
+{
+	"name": "@mess-management/web",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev --port 3000 --strictPort",
+		"build": "vite build",
+		"preview": "vite preview --port 3000 --strictPort",
+		"test": "bun test",
+		"typecheck": "wrangler types && tsc --noEmit",
+		"db:generate": "drizzle-kit generate",
+		"db:migrate": "bun --env-file=.env.local --env-file=.dev.vars drizzle-kit migrate",
+		"manager:provision": "bun --env-file=.env.local --env-file=.dev.vars scripts/provision-manager.ts",
+		"deploy": "vite build && wrangler deploy"
+	},
+	"dependencies": {
+		"@better-auth/drizzle-adapter": "^1.7.29",
+		"@neondatabase/serverless": "^1.0.2",
+		"@tanstack/solid-router": "latest",
+		"@tanstack/solid-start": "^1.170.0",
+		"better-auth": "^1.7.29",
+		"drizzle-orm": "^0.45.4",
+		"hono": "latest",
+		"solid-js": "^1.9.0",
+		"zod": "latest"
+	},
+	"devDependencies": {
+		"@cloudflare/vite-plugin": "latest",
+		"@types/bun": "latest",
+		"@types/node": "^24.0.0",
+		"drizzle-kit": "latest",
+		"pg": "latest",
+		"typescript": "^7.0.2",
+		"vite": "^8.4.1",
+		"vite-plugin-solid": "latest",
+		"wrangler": "latest"
+	}
+}

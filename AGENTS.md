@@ -16,6 +16,8 @@ Read [Deployment](docs/deployment.md) for hosted configuration, secrets, release
 
 ## Agent skills
 
+For UI, authentication, database, or Worker changes, use the matching [implementation skills](docs/agents/skills.md).
+
 ### Issue tracker
 
 Issues and specs live in GitHub Issues for `shaadahmmed/mess-management`. Read `docs/agents/issue-tracker.md` when fetching, publishing, or updating a ticket.
