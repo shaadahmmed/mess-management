@@ -12,7 +12,7 @@ The [glossary](../GLOSSARY.md) defines business terms. Follow the [domain docume
 
 ## Application structure
 
-The [web workspace](../apps/web/package.json) builds and deploys one Worker. The [Worker entry](../apps/web/src/server.ts) routes `/api` requests to Hono and page requests to TanStack Start. Hono checks Manager sessions for Resident pages and API calls. Browser components load and save Resident records through the same-origin API.
+The [web workspace](../apps/web/package.json) builds and deploys one Worker. The [Worker entry](../apps/web/src/server.ts) mounts the application API and Manager session checks in Hono. Hono passes page requests to TanStack Start. Browser components load and save Resident records through the same-origin API.
 
 Hono runs Better Auth with Drizzle and the Neon HTTP driver. The operator runs [Drizzle migrations](development.md#run-locally) over a direct PostgreSQL connection. The initial Resident record stores agreed Rent and Opening Balance in integer poisha. A positive balance is owed, a negative balance is credit, and zero is settled.
 

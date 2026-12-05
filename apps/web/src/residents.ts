@@ -12,7 +12,7 @@ export type Resident = NewResident & { id: string };
 const bdt = new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT" });
 
 export function formatBdt(poisha: number) {
-	return bdt.format(Math.abs(poisha) / 100);
+	return bdt.format(poisha / 100);
 }
 
 export function balanceDirection(poisha: number) {

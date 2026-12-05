@@ -46,7 +46,7 @@ function AddResident() {
 		<div class="detail-width">
 			<Link class="back-link" to="/residents"><span aria-hidden="true">←</span> Residents</Link>
 			<header class="page-heading"><h1>Add Resident</h1></header>
-			<form class="surface form editor" onSubmit={save}>
+			<form class="surface form editor" method="post" onSubmit={save}>
 				<fieldset>
 					<legend>Accommodation</legend>
 					<label>Resident name<input name="name" required maxLength={100} /></label>

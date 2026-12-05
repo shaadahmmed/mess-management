@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { api } from "./server/api";
+import api from "./server/api";
 
 describe("Resident API", () => {
 	test("requires a Manager session to list, reopen, or create a Resident", async () => {

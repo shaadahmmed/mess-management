@@ -5,6 +5,7 @@
 	"compatibility_date": "2026-08-04",
 	"compatibility_flags": ["nodejs_compat"],
 	"workers_dev": true,
+	"preview_urls": false,
 	"observability": { "enabled": true },
 	"secrets": {
 		"required": ["DATABASE_URL", "BETTER_AUTH_URL", "BETTER_AUTH_SECRET", "MANAGER_EMAIL"]

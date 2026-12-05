@@ -9,15 +9,17 @@ import { resident } from "./schema";
 
 export type Bindings = Cloudflare.Env;
 
-export function authServices(env: Bindings) {
+function authServices(env: Bindings) {
 	const config = settings.parse(env);
 	const db = connectDatabase(config.DATABASE_URL);
 	return { config, db, auth: createAuth(db, config) };
 }
 
-export async function hasManagerSession(request: Request, services: ReturnType<typeof authServices>) {
+export async function managerServices(request: Request, env: Bindings) {
+	if (!request.headers.has("Cookie")) return;
+	const services = authServices(env);
 	const session = await services.auth.api.getSession({ headers: request.headers });
-	return session?.user.email === services.config.MANAGER_EMAIL;
+	if (session?.user.email === services.config.MANAGER_EMAIL) return services;
 }
 
 const newResident = z.object({
@@ -28,7 +30,7 @@ const newResident = z.object({
 }) satisfies z.ZodType<NewResident>;
 
 const { createdAt, ...residentRecord } = getTableColumns(resident);
-export const api = new Hono<{ Bindings: Bindings; Variables: { db: Database } }>().basePath("/api");
+const api = new Hono<{ Bindings: Bindings; Variables: { db: Database } }>().basePath("/api");
 
 api.use("*", async (c, next) => {
 	c.header("Cache-Control", "no-store");
@@ -50,9 +52,8 @@ api.post("/auth/sign-in/email", async (c) => {
 api.post("/auth/sign-out", (c) => authServices(c.env).auth.handler(c.req.raw));
 
 api.use("/residents/*", async (c, next) => {
-	if (!c.req.header("Cookie")) return c.json({ message: "Sign in as the Manager." }, 401);
-	const services = authServices(c.env);
-	if (!(await hasManagerSession(c.req.raw, services))) {
+	const services = await managerServices(c.req.raw, c.env);
+	if (!services) {
 		return c.json({ message: "Sign in as the Manager." }, 401);
 	}
 	if (c.req.method === "POST" && c.req.header("Origin") !== services.config.BETTER_AUTH_URL) {
@@ -82,8 +83,10 @@ api.post("/residents", async (c) => {
 	return c.json(record, 201);
 });
 
-api.notFound((c) => c.json({ message: "Route not found." }, 404));
+api.all("*", (c) => c.json({ message: "Route not found." }, 404));
 api.onError((error, c) => {
 	console.error("Mess API request failed", { method: c.req.method, path: c.req.path, error: error.name });
 	return c.json({ message: "The service is unavailable. Try again." }, 500);
 });
+
+export default api;

@@ -41,7 +41,7 @@ function SignIn() {
 					<p class="kicker">Manager workspace</p>
 					<h1 id="sign-in-title">Sign in</h1>
 					<p class="muted">Use your Manager account to open the Resident roster.</p>
-					<form class="form" onSubmit={signIn}>
+					<form class="form" method="post" onSubmit={signIn}>
 						<label>Email<input name="email" type="email" autocomplete="username" required /></label>
 						<label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
 						<Show when={error()}>{(message) => <Alert>{message()}</Alert>}</Show>

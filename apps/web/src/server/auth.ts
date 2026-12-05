@@ -1,9 +1,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
-import { betterAuth } from "better-auth";
+import { betterAuth } from "better-auth/minimal";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
-import type { Database } from "./db";
+import { connectDatabase, type Database } from "./db";
 
 export const settings = z.object({
 	DATABASE_URL: z.string().min(1),
@@ -16,7 +16,7 @@ const minPasswordLength = 12;
 const maxPasswordLength = 128;
 export const managerPassword = z.string().min(minPasswordLength).max(maxPasswordLength);
 
-export function passwordFunctions(db: Database, secret: string) {
+function passwordFunctions(db: Database, secret: string) {
 	// Keyed prehash keeps the password out of Postgres and fits bcrypt's 72-byte limit.
 	const pepper = createHmac("sha384", secret).update("mess-management password hashing").digest();
 	const prehash = (password: string) => createHmac("sha384", pepper).update(password).digest("base64");
@@ -40,6 +40,24 @@ export function passwordFunctions(db: Database, secret: string) {
 			return actual.length === expected.length && timingSafeEqual(actual, expected);
 		},
 	};
+}
+
+export async function provisionManager(config: z.output<typeof settings>, password: string) {
+	const db = connectDatabase(config.DATABASE_URL);
+	const hash = await passwordFunctions(db, config.BETTER_AUTH_SECRET).hash(password);
+
+	// Better Auth credentials use the user ID as accountId and "credential" as providerId.
+	const { rowCount } = await db.execute(sql`
+		with manager as (
+			insert into "user" (id, name, email)
+			values (${crypto.randomUUID()}, 'Manager', ${config.MANAGER_EMAIL})
+			on conflict (email) do nothing
+			returning id
+		)
+		insert into account (id, account_id, provider_id, user_id, password)
+		select ${crypto.randomUUID()}, id, 'credential', id, ${hash} from manager
+	`);
+	return rowCount === 1;
 }
 
 export function createAuth(db: Database, config: z.output<typeof settings>) {

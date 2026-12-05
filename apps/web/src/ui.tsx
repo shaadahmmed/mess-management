@@ -16,7 +16,7 @@ export function Alert(props: { children: JSX.Element }) {
 export function OpeningBalance(props: { poisha: number }) {
 	return (
 		<span class="opening-balance">
-			<span class="amount">{formatBdt(props.poisha)}</span>
+			<span class="amount">{formatBdt(Math.abs(props.poisha))}</span>
 			<span class="balance-label" classList={{ credit: props.poisha < 0, owed: props.poisha > 0 }}>
 				{balanceDirection(props.poisha)}
 			</span>
