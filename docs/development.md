@@ -5,9 +5,10 @@ Install Bun 1.4.2 and Node.js 22.12 or newer. Bun manages the workspace and runs
 ## Run locally
 
 1. Run `bun install` from the repo root.
-2. Create a development database or branch in Neon. Copy [the example](../apps/web/.dev.vars.example) to `apps/web/.dev.vars` and fill in the connection URL and Manager email. Generate a secret with `openssl rand -base64 32`. Set `MIGRATION_DATABASE_URL` to the direct connection URL if `DATABASE_URL` is pooled.
-3. Run `bun run db:migrate`.
-4. Provision the development Manager privately. In Bash, enter a password with 12–128 characters when prompted.
+2. Run `docker compose up -d --wait` from the repo root. [Compose](../compose.yaml) starts PostgreSQL at `127.0.0.1:5542` and the Neon HTTP proxy at `127.0.0.1:4444`. If your Podman Compose provider lacks `--wait`, run `podman compose up -d` and check `podman compose ps` until both services are healthy.
+3. If `apps/web/.env.local` is missing, copy [the example](../apps/web/.dev.vars.example) there, generate `BETTER_AUTH_SECRET` with `openssl rand -base64 32`, and choose a Manager email. Use either `apps/web/.env.local` or `apps/web/.dev.vars`. When both files exist, Cloudflare reads `.dev.vars`.
+4. Run `bun run db:migrate`.
+5. Provision the development Manager privately. In Bash, enter a password with 12–128 characters when prompted.
 
    ```bash
    read -rsp 'Manager password: ' manager_password
@@ -16,8 +17,10 @@ Install Bun 1.4.2 and Node.js 22.12 or newer. Bun manages the workspace and runs
    unset manager_password
    ```
 
-5. Run `bun run dev` and open [localhost on port 3000](http://localhost:3000). Use the hostname in `BETTER_AUTH_URL` so the browser origin and session cookies match.
+6. Run `bun run dev` and open [localhost on port 3000](http://localhost:3000). Use the hostname in `BETTER_AUTH_URL` so the browser origin and session cookies match.
 
-Use a dedicated development database and sample Resident data. For fully local PostgreSQL, the app can connect to a [local Neon HTTP proxy](https://github.com/TimoWilhelm/local-neon-http-proxy) on `127.0.0.1:4444` when the database URL hostname is `127.0.0.1`. Use the PostgreSQL port in the URL for Drizzle migrations. Proxy versions that use the mock endpoint allowlist require a `neon_control_plane.endpoints` table with `endpoint_id text` and `allowed_ips text` in the proxy's database.
+Use sample Resident data. `docker compose down` stops the local services and preserves the database volume.
+
+To use a hosted Neon development branch, set `DATABASE_URL` to its pooled URL and `MIGRATION_DATABASE_URL` to its direct URL. See [Deployment](deployment.md) for hosted settings.
 
 For schema changes, update [the schema](../apps/web/src/server/schema.ts) and run `bun run --cwd apps/web db:generate`. Commit the generated migration and metadata. Apply migrations to a development database before using them in a hosted environment.

@@ -9,8 +9,8 @@
 		"test": "bun test",
 		"typecheck": "wrangler types && tsc --noEmit",
 		"db:generate": "drizzle-kit generate",
-		"db:migrate": "bun --env-file=.dev.vars drizzle-kit migrate",
-		"manager:provision": "bun --env-file=.dev.vars scripts/provision-manager.ts",
+		"db:migrate": "bun --env-file=.env.local --env-file=.dev.vars drizzle-kit migrate",
+		"manager:provision": "bun --env-file=.env.local --env-file=.dev.vars scripts/provision-manager.ts",
 		"deploy": "vite build && wrangler deploy"
 	},
 	"dependencies": {

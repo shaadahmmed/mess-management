@@ -1,4 +1,5 @@
-DATABASE_URL="postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require"
+# Compose publishes PostgreSQL on port 5542 and the Neon HTTP proxy on port 4444.
+DATABASE_URL="postgresql://mess:mess-local@127.0.0.1:5542/mess"
 BETTER_AUTH_URL="http://localhost:3000"
 BETTER_AUTH_SECRET="replace-with-output-from-openssl-rand"
-MANAGER_EMAIL="manager@example.com"
+MANAGER_EMAIL="manager@example.test"
