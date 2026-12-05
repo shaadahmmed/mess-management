@@ -54,4 +54,5 @@ export const resident = pgTable("resident", {
 	rentPoisha: integer("rent_poisha").notNull(),
 	openingBalancePoisha: integer("opening_balance_poisha").notNull(),
 	createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+	movedOutAt: timestamp("moved_out_at", { withTimezone: true }),
 }, (table) => [check("resident_nonnegative_rent", sql`${table.rentPoisha} >= 0`)]);

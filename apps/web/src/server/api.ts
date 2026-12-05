@@ -1,4 +1,4 @@
-import { desc, eq, getTableColumns } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, isNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
@@ -28,6 +28,7 @@ const newResident = z.object({
 	rentPoisha: z.int().min(0).max(maxAmountPoisha),
 	openingBalancePoisha: z.int().min(-maxAmountPoisha).max(maxAmountPoisha),
 }) satisfies z.ZodType<NewResident>;
+const accommodation = newResident.pick({ accommodationLabel: true, rentPoisha: true });
 
 const { createdAt, ...residentRecord } = getTableColumns(resident);
 const api = new Hono<{ Bindings: Bindings; Variables: { db: Database } }>().basePath("/api");
@@ -81,6 +82,29 @@ api.post("/residents", async (c) => {
 	if (!input.success) return c.json({ message: "Check the Resident details and BDT amounts." }, 400);
 	const [record] = await c.var.db.insert(resident).values(input.data).returning(residentRecord);
 	return c.json(record, 201);
+});
+
+api.post("/residents/:id/accommodation", async (c) => {
+	const id = z.uuid().safeParse(c.req.param("id"));
+	if (!id.success) return c.json({ message: "Resident not found." }, 404);
+	const input = accommodation.safeParse(await c.req.json().catch(() => null));
+	if (!input.success) return c.json({ message: "Check the Room or Seat label and agreed Rent." }, 400);
+
+	const [record] = await c.var.db.update(resident).set(input.data)
+		.where(and(eq(resident.id, id.data), isNull(resident.movedOutAt)))
+		.returning(residentRecord);
+	return record ? c.json(record) : c.json({ message: "Current Resident not found." }, 404);
+});
+
+api.post("/residents/:id/move-out", async (c) => {
+	const id = z.uuid().safeParse(c.req.param("id"));
+	if (!id.success) return c.json({ message: "Resident not found." }, 404);
+
+	const [record] = await c.var.db.update(resident)
+		.set({ movedOutAt: sql`coalesce(${resident.movedOutAt}, now())` })
+		.where(eq(resident.id, id.data))
+		.returning(residentRecord);
+	return record ? c.json(record) : c.json({ message: "Resident not found." }, 404);
 });
 
 api.all("*", (c) => c.json({ message: "Route not found." }, 404));

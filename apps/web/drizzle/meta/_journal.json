@@ -15,6 +15,13 @@
       "when": 1796446736025,
       "tag": "0001_manager_and_residents",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796487117776,
+      "tag": "0002_resident_move_outs",
+      "breakpoints": true
     }
   ]
 }

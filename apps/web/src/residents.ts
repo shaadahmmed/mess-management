@@ -7,7 +7,7 @@ export type NewResident = {
 	openingBalancePoisha: number;
 };
 
-export type Resident = NewResident & { id: string };
+export type Resident = NewResident & { id: string; movedOutAt: string | null };
 
 const bdt = new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT" });
 

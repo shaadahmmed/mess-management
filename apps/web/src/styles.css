@@ -174,6 +174,8 @@ h2 { font-size: 1.125rem; letter-spacing: -.03em; }
 .editor { gap: 26px; padding: clamp(18px, 4vw, 30px); }
 .empty-state { display: grid; justify-items: center; gap: 12px; padding: 45px 20px; text-align: center; }
 
+.roster-section + .roster-section { margin-top: 28px; }
+.roster-section h2 { margin-bottom: 12px; }
 .roster table { width: 100%; border-collapse: collapse; font-size: .9rem; text-align: left; }
 .roster th, .roster td { padding: 14px clamp(10px, 3vw, 24px); overflow-wrap: anywhere; }
 .roster thead th { color: var(--muted); font-size: .8rem; font-weight: 640; }
@@ -189,6 +191,9 @@ h2 { font-size: 1.125rem; letter-spacing: -.03em; }
 .resident-summary > div + div { border-left: 1px solid var(--line); }
 .resident-summary dt { margin-bottom: 10px; color: var(--muted); font-weight: 620; font-size: .85rem; }
 .resident-summary .amount { font-size: clamp(1.15rem, 4vw, 1.6rem); font-weight: 650; letter-spacing: -.04em; }
+.resident-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.resident-dialog { width: min(460px, calc(100% - 32px)); border: 0; color: var(--ink); }
+.resident-dialog::backdrop { background: #1d29235c; }
 
 @media (hover: hover) and (pointer: fine) {
 	.button:not(:disabled):hover { background: var(--leaf-hover); }

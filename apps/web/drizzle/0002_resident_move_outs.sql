@@ -1,0 +1,1 @@
+ALTER TABLE "resident" ADD COLUMN "moved_out_at" timestamp with time zone;
