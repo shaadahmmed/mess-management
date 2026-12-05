@@ -1,8 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/solid-router";
 import { Show, createSignal, type JSX } from "solid-js";
 import { postJson, readResidentResponse } from "../browser-api";
-import { parseBdt, type Resident } from "../residents";
-import { Alert, Button } from "../ui";
+import { invalidBdtAmount, parseBdt, type Resident } from "../residents";
+import { AccommodationFields, Alert, Button } from "../ui";
 
 export const Route = createFileRoute("/residents/new")({
 	head: () => ({ meta: [{ title: "Add Resident · Mess management" }] }),
@@ -21,7 +21,7 @@ function AddResident() {
 		const rentPoisha = parseBdt(String(fields.get("rent")));
 		const balance = parseBdt(String(fields.get("balance")));
 		if (rentPoisha === null || balance === null) {
-			setError("Enter BDT amounts up to 21,474,836.47 with at most two decimal places.");
+			setError(invalidBdtAmount);
 			return;
 		}
 		setError("");
@@ -50,8 +50,7 @@ function AddResident() {
 				<fieldset>
 					<legend>Accommodation</legend>
 					<label>Resident name<input name="name" required maxLength={100} /></label>
-					<label>Room or Seat label<input name="accommodation" placeholder="e.g. Room 2 or Seat 2B" required maxLength={100} /></label>
-					<label>Agreed Rent (BDT)<input name="rent" inputmode="decimal" placeholder="0.00" required /></label>
+					<AccommodationFields />
 				</fieldset>
 				<fieldset>
 					<legend>Opening Balance</legend>

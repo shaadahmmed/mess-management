@@ -1,4 +1,5 @@
 export const maxAmountPoisha = 2_147_483_647;
+export const invalidBdtAmount = "Enter BDT amounts up to 21,474,836.47 with at most two decimal places.";
 
 export type NewResident = {
 	name: string;

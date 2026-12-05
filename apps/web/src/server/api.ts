@@ -1,6 +1,7 @@
 import { and, desc, eq, getTableColumns, isNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { createMiddleware } from "hono/factory";
 import { z } from "zod";
 import { maxAmountPoisha, type NewResident } from "../residents";
 import { createAuth, settings } from "./auth";
@@ -29,6 +30,13 @@ const newResident = z.object({
 	openingBalancePoisha: z.int().min(-maxAmountPoisha).max(maxAmountPoisha),
 }) satisfies z.ZodType<NewResident>;
 const accommodation = newResident.pick({ accommodationLabel: true, rentPoisha: true });
+const residentId = z.uuid();
+const requireResidentId = createMiddleware<{ Variables: { residentId: string } }>(async (c, next) => {
+	const id = residentId.safeParse(c.req.param("id"));
+	if (!id.success) return c.json({ message: "Resident not found." }, 404);
+	c.set("residentId", id.data);
+	await next();
+});
 
 const { createdAt, ...residentRecord } = getTableColumns(resident);
 const api = new Hono<{ Bindings: Bindings; Variables: { db: Database } }>().basePath("/api");
@@ -70,10 +78,8 @@ api.get("/residents", async (c) => {
 	return c.json(residents);
 });
 
-api.get("/residents/:id", async (c) => {
-	const id = z.uuid().safeParse(c.req.param("id"));
-	if (!id.success) return c.json({ message: "Resident not found." }, 404);
-	const [record] = await c.var.db.select(residentRecord).from(resident).where(eq(resident.id, id.data));
+api.get("/residents/:id", requireResidentId, async (c) => {
+	const [record] = await c.var.db.select(residentRecord).from(resident).where(eq(resident.id, c.var.residentId));
 	return record ? c.json(record) : c.json({ message: "Resident not found." }, 404);
 });
 
@@ -84,25 +90,20 @@ api.post("/residents", async (c) => {
 	return c.json(record, 201);
 });
 
-api.post("/residents/:id/accommodation", async (c) => {
-	const id = z.uuid().safeParse(c.req.param("id"));
-	if (!id.success) return c.json({ message: "Resident not found." }, 404);
+api.post("/residents/:id/accommodation", requireResidentId, async (c) => {
 	const input = accommodation.safeParse(await c.req.json().catch(() => null));
 	if (!input.success) return c.json({ message: "Check the Room or Seat label and agreed Rent." }, 400);
 
 	const [record] = await c.var.db.update(resident).set(input.data)
-		.where(and(eq(resident.id, id.data), isNull(resident.movedOutAt)))
+		.where(and(eq(resident.id, c.var.residentId), isNull(resident.movedOutAt)))
 		.returning(residentRecord);
 	return record ? c.json(record) : c.json({ message: "Current Resident not found." }, 404);
 });
 
-api.post("/residents/:id/move-out", async (c) => {
-	const id = z.uuid().safeParse(c.req.param("id"));
-	if (!id.success) return c.json({ message: "Resident not found." }, 404);
-
+api.post("/residents/:id/move-out", requireResidentId, async (c) => {
 	const [record] = await c.var.db.update(resident)
 		.set({ movedOutAt: sql`coalesce(${resident.movedOutAt}, now())` })
-		.where(eq(resident.id, id.data))
+		.where(eq(resident.id, c.var.residentId))
 		.returning(residentRecord);
 	return record ? c.json(record) : c.json({ message: "Resident not found." }, 404);
 });

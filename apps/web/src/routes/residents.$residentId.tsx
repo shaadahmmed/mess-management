@@ -1,8 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/solid-router";
 import { Show, createResource, createSignal, onMount, type JSX } from "solid-js";
 import { postJson, readResidentResponse } from "../browser-api";
-import { formatBdt, parseBdt, type Resident } from "../residents";
-import { Alert, Button, OpeningBalance } from "../ui";
+import { formatBdt, invalidBdtAmount, parseBdt, type Resident } from "../residents";
+import { AccommodationFields, Alert, Button, OpeningBalance } from "../ui";
 
 export const Route = createFileRoute("/residents/$residentId")({
 	head: () => ({ meta: [{ title: "Resident · Mess management" }] }),
@@ -28,6 +28,7 @@ function ResidentAccount(props: { id: string }) {
 		ready, async () => readResidentResponse<Resident>(await fetch(path)),
 	);
 	const [action, setAction] = createSignal<"accommodation" | "move-out">();
+	const editingAccommodation = () => action() === "accommodation";
 	const [busy, setBusy] = createSignal(false);
 	const [error, setError] = createSignal("");
 	let dialog!: HTMLDialogElement;
@@ -53,7 +54,7 @@ function ResidentAccount(props: { id: string }) {
 			const fields = new FormData(event.currentTarget);
 			const rentPoisha = parseBdt(String(fields.get("rent")));
 			if (rentPoisha === null) {
-				setError("Enter Rent in BDT up to 21,474,836.47 with at most two decimal places.");
+				setError(invalidBdtAmount);
 				return;
 			}
 			data = { accommodationLabel: fields.get("accommodation"), rentPoisha };
@@ -105,20 +106,19 @@ function ResidentAccount(props: { id: string }) {
 								if (!busy()) close();
 							}}>
 							<form class="form" method="post" onSubmit={save}>
-								<h2 id="resident-dialog-title">{action() === "accommodation" ? "Edit accommodation" : "Record move-out"}</h2>
-								<Show when={action() === "accommodation"} fallback={
+								<h2 id="resident-dialog-title">{editingAccommodation() ? "Edit accommodation" : "Record move-out"}</h2>
+								<Show when={editingAccommodation()} fallback={
 									<p class="muted">Move {record().name} to Former Residents. Their account will remain available.</p>
 								}>
 									<fieldset disabled={busy()}>
-										<label>Room or Seat label<input name="accommodation" value={record().accommodationLabel} required maxLength={100} /></label>
-										<label>Agreed Rent (BDT)<input name="rent" inputmode="decimal" value={(record().rentPoisha / 100).toFixed(2)} required /></label>
+										<AccommodationFields accommodationLabel={record().accommodationLabel} rentPoisha={record().rentPoisha} />
 									</fieldset>
 								</Show>
 								<Show when={error()}>{(message) => <Alert>{message()}</Alert>}</Show>
 								<div class="form-actions">
 									<Button type="button" class="button-secondary" disabled={busy()} onClick={close}>Cancel</Button>
 									<Button type="submit" disabled={busy()}>
-										{busy() ? "Saving…" : action() === "accommodation" ? "Save changes" : "Confirm move-out"}
+										{busy() ? "Saving…" : editingAccommodation() ? "Save changes" : "Confirm move-out"}
 									</Button>
 								</div>
 							</form>
