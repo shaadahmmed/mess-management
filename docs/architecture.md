@@ -10,7 +10,10 @@ Use this map to find the decision that governs the area you are changing. The AD
 
 The [glossary](../GLOSSARY.md) defines business terms. Follow the [domain documentation guide](agents/domain.md) when a change introduces a term or reopens a decision.
 
-## Open implementation decisions
+## Application structure
 
-- Application package and module layout, including how the shared Worker routes requests to the UI and API.
-- Neon database driver and adapter, Better Auth version, and schema migration tooling.
+The [web workspace](../apps/web/package.json) builds and deploys one Worker. The [Worker entry](../apps/web/src/server.ts) routes `/api` requests to Hono and page requests to TanStack Start. Hono checks Manager sessions for Resident pages and API calls. Browser components load and save Resident records through the same-origin API.
+
+Hono runs Better Auth with Drizzle and the Neon HTTP driver. The operator runs [Drizzle migrations](development.md#run-locally) over a direct PostgreSQL connection. The initial Resident record stores agreed Rent and Opening Balance in integer poisha. A positive balance is owed, a negative balance is credit, and zero is settled.
+
+The password hook computes a keyed prehash in the Worker and runs bcrypt through PostgreSQL's `pgcrypto` extension. The deliberate hash cost uses database CPU. Verify the full password flow against the hosted Worker limits before release.
